@@ -1,0 +1,27 @@
+#include <msp430.h>
+
+int main(void) {
+    WDTCTL = WDTPW | WDTHOLD;     // Stop watchdog timer
+    P1DIR |= BIT6;                // Set P1.6 as output
+    P1SEL |= BIT6;                // Select TA0.1 function for P1.6 (PWM output)
+
+    TA0CCR0 = 1000 - 1;           // PWM period (counts up to 999)
+    TA0CCTL1 = OUTMOD_7;          // Set/Reset output mode
+    TA0CCR1 = 0;                  // Initial duty cycle = 0
+    TA0CTL = TASSEL_2 + MC_1;     // Timer_A source = SMCLK, Mode = Up
+
+    int i;
+    while (1) {
+        // Increase brightness
+        for (i = 0; i <= TA0CCR0; i++) {
+            TA0CCR1 = i;          // Increment duty cycle
+            __delay_cycles(2000);
+        }
+
+        // Decrease brightness
+        for (i = TA0CCR0; i >= 0; i--) {
+            TA0CCR1 = i;          // Decrement duty cycle
+            __delay_cycles(2000);
+        }
+    }
+}

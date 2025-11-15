@@ -1,0 +1,56 @@
+#include <reg51.h>
+
+//control lines
+sbit RS = P1^0;//register select
+sbit RW = P1^1;
+sbit EN = P1^2;
+
+void delay(unsigned int ms){
+	unsigned int i,j;
+	for(i=0;i<ms;i++){
+		for(j=0;j<1275;j++){}
+	}
+}
+
+void lcd_cmd(unsigned char c){
+	P2 = c;
+	RS = 0; // i am turning it on in command mode.
+	RW = 0; // write mode is turned on when rw=0
+	EN = 1; // enable pin on
+	delay(1);// short delay
+	EN = 0; // enable pin 0ff
+	delay(2);
+}
+
+void lcd_data(unsigned char d){
+	P2 = d;
+	RS = 1;// turned on in data_mode
+	RW = 0; // in write mode
+	EN = 1;
+	delay(1);
+	EN = 0;
+	delay(2);
+}
+
+void lcd_init(){
+	lcd_cmd(0x38);//8bit mode , 2 mode, 5x7
+	delay(1);
+	lcd_cmd(0x0C);//Display on , cursor off
+	delay(1);
+	lcd_cmd(0x06);//Auto_increment cursor
+	delay(1);
+	lcd_cmd(0x01);//Clear display
+	delay(1);
+}
+
+void main(){
+	P1=0x00;
+	P2=0x00;
+	lcd_init();
+	lcd_cmd(0x80);
+	lcd_data('S');
+	lcd_data('P');
+	lcd_data('P');
+	lcd_data('U');
+	while(1);
+}

@@ -1,0 +1,14 @@
+#include <msp430.h> 
+
+int main(void)
+{
+	WDTCTL = WDTPW | WDTHOLD; //STOP WATCHDOG TIMER
+
+	P1DIR |= BIT0; // SET P1.0 AS OUTPUT(RED LED)
+	P1OUT &= ~BIT0; // INITIALIZE LED TO OFF
+
+	while(1){
+		P1OUT ^= BIT0; // TOGGLE P1.0(LED)
+		__delay_cycles(100000); // Delay ~100 ms(depends on clock speed)
+	}
+}
